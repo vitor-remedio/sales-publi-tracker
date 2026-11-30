@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -25,6 +25,7 @@ export function QuickAddSale() {
   const [error, setError] = useState("");
   const [loadingBrands, setLoadingBrands] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const submitLock = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -69,15 +70,27 @@ export function QuickAddSale() {
   }
 
   function submit(formData: FormData) {
+    if (submitLock.current) return;
+    submitLock.current = true;
     setError("");
     startTransition(async () => {
-      const result = await quickAddSale(formData);
-      if (!result.success) {
-        setError(result.message);
-        return;
+      try {
+        const result = await quickAddSale(formData);
+        if (!result.success) {
+          setError(result.message);
+          submitLock.current = false;
+          return;
+        }
+        setOpen(false);
+        setBrandId("");
+        setSoldAt(brazilToday());
+        setRateOverride("");
+        setIsReturn(false);
+        router.refresh();
+      } catch {
+        setError("Não foi possível salvar a venda. Tente novamente.");
+        submitLock.current = false;
       }
-      close();
-      router.refresh();
     });
   }
 
