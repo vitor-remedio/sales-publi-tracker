@@ -67,6 +67,29 @@ export async function updateMonthlyCommission(formData: FormData) {
   refreshTracker(); redirect("/brands?success=commission");
 }
 
+export async function quickAddSale(formData: FormData): Promise<{ success: boolean; message?: string }> {
+  const brandId=text(formData,"brand_id"),soldAt=text(formData,"sold_at"),amount=numeric(formData,"sale_amount"),rate=numeric(formData,"commission_rate");
+  if(!brandId||!/^\d{4}-\d{2}-\d{2}$/.test(soldAt)||!Number.isFinite(amount)||amount<=0||!Number.isFinite(rate)||rate<0||rate>100) {
+    return {success:false,message:"Confira a marca, a data, o valor e a comissão informados."};
+  }
+  const {supabase,user}=await getSupabaseUser();
+  const {data:brand,error:brandError}=await supabase.from("brands").select("id").eq("id",brandId).maybeSingle();
+  if(brandError||!brand) return {success:false,message:"A marca selecionada não foi encontrada."};
+  const {error}=await supabase.from("sales").insert({
+    user_id:user.id,
+    brand_id:brandId,
+    sale_amount:amount,
+    commission_rate:rate,
+    gross_amount_cents:Math.round(amount*100),
+    commission_cents:Math.round(amount*rate),
+    sold_at:soldAt,
+    is_return:formData.get("is_return")==="on",
+  });
+  if(error) return {success:false,message:"Não foi possível salvar a venda. Tente novamente."};
+  refreshTracker();
+  return {success:true};
+}
+
 export async function createSale(formData: FormData) {
   const brandId=text(formData,"brand_id"),soldAt=text(formData,"sold_at"),amount=numeric(formData,"sale_amount"),customRate=text(formData,"commission_rate");
   if(!brandId||!/^\d{4}-\d{2}-\d{2}$/.test(soldAt)||!Number.isFinite(amount)||amount<=0) redirect("/sales?error=invalid");
