@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BarChart3, Building2, Clapperboard, ReceiptText } from "lucide-react";
 import { SignOutButton } from "@/app/dashboard/sign-out-button";
 import { BrandLogo } from "@/components/brand-logo";
+import { QuickAddSale } from "@/components/quick-add-sale";
 
 const navigation = [
   { href: "/dashboard", label: "Visão geral", icon: BarChart3 },
@@ -30,7 +31,7 @@ export function AppShell({ children, active }: { children: React.ReactNode; acti
       <div className="min-w-0">
         <header className="flex items-center justify-between border-b border-[#e4e3dc] bg-white/70 px-5 py-4 sm:px-8">
           <p className="text-xs font-medium text-[#7d867d]">PAINEL DE CONTROLE <span className="mx-2 text-[#c8c9c2]">/</span> {navigation.find((item) => item.href === active)?.label.toUpperCase()}</p>
-          <div className="lg:hidden"><SignOutButton /></div>
+          <div className="flex items-center gap-2"><QuickAddSale /><div className="hidden lg:block"><SignOutButton /></div><div className="lg:hidden"><SignOutButton /></div></div>
         </header>
         <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">{children}</main>
       </div>
