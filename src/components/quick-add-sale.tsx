@@ -23,12 +23,14 @@ export function QuickAddSale() {
   const [rateOverride, setRateOverride] = useState("");
   const [isReturn, setIsReturn] = useState(false);
   const [error, setError] = useState("");
+  const [loadingBrands, setLoadingBrands] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     async function loadBrands() {
+      setLoadingBrands(true);
       const supabase = createClient();
       const [{ data: brandRows, error: brandError }, { data: rateRows, error: rateError }] = await Promise.all([
         supabase.from("brands").select("id,name,default_commission").order("name"),
@@ -37,10 +39,12 @@ export function QuickAddSale() {
       if (cancelled) return;
       if (brandError || rateError) {
         setError("Não foi possível carregar as marcas. Tente novamente.");
+        setLoadingBrands(false);
         return;
       }
       setBrands((brandRows ?? []) as Brand[]);
       setRates((rateRows ?? []) as Rate[]);
+      setLoadingBrands(false);
     }
     void loadBrands();
     return () => { cancelled = true; };
@@ -91,8 +95,10 @@ export function QuickAddSale() {
               <button type="button" onClick={close} disabled={isPending} aria-label="Fechar" className="rounded-lg p-2 text-[#7b857c] hover:bg-[#f4f5f0]"><X size={18}/></button>
             </div>
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            {!brands.length ? (
-              <p className="mt-6 text-sm text-[#737d73]">{error ? "Verifique sua conexão e tente novamente." : "Carregando marcas..."}</p>
+            {loadingBrands ? (
+              <p className="mt-6 text-sm text-[#737d73]">Carregando marcas...</p>
+            ) : brands.length === 0 ? (
+              <p className="mt-6 text-sm text-[#737d73]">Nenhuma marca cadastrada. Cadastre uma marca antes de registrar uma venda.</p>
             ) : (
               <form action={submit} className="mt-5 space-y-4">
                 <label className="block text-sm font-medium text-[#39443b]">Marca
@@ -123,7 +129,6 @@ export function QuickAddSale() {
                 </div>
               </form>
             )}
-            {!brands.length && brands.length === 0 && !error && <p className="mt-3 text-xs text-[#8a928a]">Se ainda não cadastrou uma marca, cadastre-a na seção Marcas.</p>}
           </section>
         </div>
       )}
