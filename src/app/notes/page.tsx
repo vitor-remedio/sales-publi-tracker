@@ -1,8 +1,8 @@
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
 import { createNote, updateNote } from "@/app/actions";
 
-export const dynamic = "force-dynamic";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -12,7 +12,7 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-export default async function NotesPage({
+async function NotesContent({
   searchParams,
 }: {
   searchParams: Promise<{ brand?: string; edit?: string; success?: string; error?: string }>;
@@ -154,5 +154,24 @@ export default async function NotesPage({
         </div>
       </div>
     </AppShell>
+  );
+}
+
+
+export default function NotesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ brand?: string; edit?: string; success?: string; error?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 text-sm text-[#7b857c]" role="status">
+          Carregando anotações...
+        </div>
+      }
+    >
+      <NotesContent searchParams={searchParams} />
+    </Suspense>
   );
 }
