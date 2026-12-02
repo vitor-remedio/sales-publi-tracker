@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Building2, Clapperboard, ReceiptText } from "lucide-react";
+import { BarChart3, Building2, Clapperboard, ReceiptText, NotebookPen } from "lucide-react";
 import { SignOutButton } from "@/app/dashboard/sign-out-button";
 import { BrandLogo } from "@/components/brand-logo";
 
@@ -8,6 +8,7 @@ const navigation = [
   { href: "/brands", label: "Marcas", icon: Building2 },
   { href: "/sales", label: "Vendas", icon: ReceiptText },
   { href: "/publications", label: "Publicações", icon: Clapperboard },
+  { href: "/notes", label: "Anotações", icon: NotebookPen },
 ];
 
 export function AppShell({ children, active }: { children: React.ReactNode; active: string }) {
