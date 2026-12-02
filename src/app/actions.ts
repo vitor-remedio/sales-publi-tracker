@@ -125,3 +125,67 @@ export async function deletePublication(formData: FormData) {
   if(error) redirect("/publications?error=delete");
   refreshTracker(); redirect("/publications?success=deleted");
 }
+
+
+export async function createNote(formData: FormData) {
+  const title = text(formData, "title");
+  const content = String(formData.get("content") ?? "");
+  const brandId = text(formData, "brand_id");
+  const returnBrand = text(formData, "return_brand");
+
+  const { supabase, user } = await getSupabaseUser();
+
+  if (brandId) {
+    const { data: brand } = await supabase
+      .from("brands")
+      .select("id")
+      .eq("id", brandId)
+      .maybeSingle();
+    if (!brand) redirect("/notes?error=brand");
+  }
+
+  const { error } = await supabase.from("notes").insert({
+    user_id: user.id,
+    brand_id: brandId || null,
+    title,
+    content,
+  });
+
+  if (error) redirect("/notes?error=save");
+
+  revalidatePath("/notes");
+  redirect(returnBrand && returnBrand !== "all" ? `/notes?brand=${returnBrand}&success=created` : "/notes?success=created");
+}
+
+export async function updateNote(formData: FormData) {
+  const noteId = text(formData, "note_id");
+  const title = text(formData, "title");
+  const content = String(formData.get("content") ?? "");
+  const brandId = text(formData, "brand_id");
+  const returnBrand = text(formData, "return_brand");
+
+  if (!noteId) redirect("/notes?error=invalid");
+
+  const { supabase } = await getSupabaseUser();
+
+  if (brandId) {
+    const { data: brand } = await supabase
+      .from("brands")
+      .select("id")
+      .eq("id", brandId)
+      .maybeSingle();
+    if (!brand) redirect("/notes?error=brand");
+  }
+
+  const { data: updated, error } = await supabase
+    .from("notes")
+    .update({ title, content, brand_id: brandId || null })
+    .eq("id", noteId)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !updated) redirect("/notes?error=save");
+
+  revalidatePath("/notes");
+  redirect(returnBrand && returnBrand !== "all" ? `/notes?brand=${returnBrand}&success=updated` : "/notes?success=updated");
+}
