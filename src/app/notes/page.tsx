@@ -1,7 +1,8 @@
-import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
 import { createNote, updateNote } from "@/app/actions";
+
+export const dynamic = "force-dynamic";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -17,7 +18,6 @@ export default async function NotesPage({
   searchParams: Promise<{ brand?: string; edit?: string; success?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  await connection();
   const db = await createClient();
 
   const [{ data: brands }, { data: notes, error }] = await Promise.all([
